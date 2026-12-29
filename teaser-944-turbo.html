@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motor Bakery — Teaser 01: 250,000-Mile Porsche 944 Turbo Visual Artifact</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .beat-pill[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 py-4 space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-wrap items-start justify-between gap-4">
+      <div class="space-y-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono font-bold">
+          <span class="px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">MOTOR BAKERY // TEASER 01</span>
+          <span class="px-2 py-0.5 rounded-full border border-[var(--warning)] text-[var(--warning)]">1986 PORSCHE 944 TURBO &middot; 250,000 MI</span>
+          <span class="px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">LIVE LISTINGS &rarr; REAL CONSEQUENCES</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-black tracking-tight">Interactive Teaser Visual: The 250K-Mile Transaxle Risk Run</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-3xl">
+          Click through all 4 teaser beats or run the <strong>Skip Garage vs. Baseline Maintenance</strong> road-trip simulation below to preview the exact hook for <code class="font-mono">@motorbakery</code>.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-autoplay" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-mono text-xs font-bold cursor-pointer">
+          &#9654; RUN SKIP-GARAGE TEASER
+        </button>
+      </div>
+    </header>
+
+    <!-- 4-Beat Interactive Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+      <button class="beat-pill p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] text-left cursor-pointer" aria-pressed="true" data-beat="1">
+        <div class="font-bold opacity-80">BEAT 01 &middot; 0:00&ndash;0:06</div>
+        <div class="font-black text-sm mt-0.5">Live Scroll (944s)</div>
+      </button>
+      <button class="beat-pill p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] text-left cursor-pointer" aria-pressed="false" data-beat="2">
+        <div class="font-bold opacity-80">BEAT 02 &middot; 0:06&ndash;0:14</div>
+        <div class="font-black text-sm mt-0.5">Seller Haggle</div>
+      </button>
+      <button class="beat-pill p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] text-left cursor-pointer" aria-pressed="false" data-beat="3">
+        <div class="font-bold opacity-80">BEAT 03 &middot; 0:14&ndash;0:19</div>
+        <div class="font-black text-sm mt-0.5">Garage vs. Skip</div>
+      </button>
+      <button class="beat-pill p-3 rounded-xl border border-[var(--border)] bg-[var(--card)] text-left cursor-pointer" aria-pressed="false" data-beat="4">
+        <div class="font-bold opacity-80">BEAT 04 &middot; 0:19&ndash;0:40</div>
+        <div class="font-black text-sm mt-0.5">Drift &rarr; BOOM!</div>
+      </button>
+    </div>
+
+    <!-- Main Visual Stage -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- LEFT: Interactive Beat Stage (Marketplace / Haggle / Fork) -->
+      <section class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <!-- Beat 1 Panel -->
+        <div id="panel-1" class="space-y-3">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span class="text-[var(--primary)] font-bold">MARKETPLACE FEED // MASKED SELLERS</span>
+            <span class="text-[var(--muted-foreground)]">LIVE SCAN</span>
+          </div>
+          <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-2 opacity-65 text-xs">
+            <div class="flex justify-between font-bold">
+              <span>1989 Porsche 944 S2 &middot; 118K mi</span>
+              <span class="font-mono">$28,500</span>
+            </div>
+            <div class="text-[var(--muted-foreground)]">Naples, FL &middot; Full binder of receipts &middot; Garage kept</div>
+          </div>
+          <div class="rounded-xl bg-[var(--content)] border-2 border-[var(--warning)] p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-[var(--warning)] text-[var(--primary-foreground)] font-mono font-bold">HIGH-RISK TEMPTATION</span>
+              <span class="font-mono font-black text-base">$14,900</span>
+            </div>
+            <div class="font-black text-sm">1986 Porsche 944 Turbo (951) &middot; 250,410 mi</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Seller [MASKED_FL_951]: &ldquo;Boosts hard! Needs nothing. No timing belt or rod bearing receipts from prior owner. No lowballers.&rdquo;
+            </p>
+            <button id="go-haggle" class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-mono font-bold cursor-pointer">
+              &ldquo;SCREW IT&rdquo; &rarr; OPEN SELLER HAGGLE
+            </button>
+          </div>
+        </div>
+
+        <!-- Beat 2 Panel -->
+        <div id="panel-2" class="hidden space-y-3 text-xs">
+          <div class="flex items-center justify-between font-mono">
+            <span class="text-[var(--primary)] font-bold">NEGOTIATION ENGINE</span>
+            <span id="price-tag" class="text-sm font-black text-[var(--success)]">ASK: $14,900</span>
+          </div>
+          <div id="chat-box" class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-2 min-h-36">
+            <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+              <strong>Seller [MASKED]:</strong> 951s are going up every month. $14.9K firm.
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            <button data-tactic="belt" class="tactic-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-left font-semibold cursor-pointer">
+              1. &ldquo;250K miles with zero timing belt or water pump paperwork = ticking grenade.&rdquo; (-$2,000)
+            </button>
+            <button data-tactic="cash" class="tactic-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-left font-semibold cursor-pointer">
+              2. &ldquo;Trailer &amp; cash in hand right now for $11,200.&rdquo; (Lock Deal)
+            </button>
+          </div>
+          <button id="go-fork" class="hidden w-full py-2.5 rounded-lg bg-[var(--success)] text-[var(--primary-foreground)] font-mono font-bold cursor-pointer">
+            DEAL SIGNED ($11,200) &rarr; CHOOSE GARAGE OR ROAD TRIP
+          </button>
+        </div>
+
+        <!-- Beat 3 & 4 Control Panel -->
+        <div id="panel-3" class="hidden space-y-3 text-xs">
+          <div class="font-mono text-[var(--warning)] font-bold">DECISION FORK // MECHANICAL REALISM</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            You stole a 250,000-mile 944 Turbo for <strong>$11,200</strong>. Do you spend $2,400 baselining the timing belt, water pump &amp; rod bearings in the Motor Bakery bay&mdash;or skip straight onto the open road and romp on that 50/50 transaxle?
+          </p>
+          <div class="grid grid-cols-1 gap-2.5">
+            <button id="choose-skip" class="p-3 rounded-xl border-2 border-[var(--error)] bg-[var(--content)] text-left space-y-1 cursor-pointer">
+              <div class="font-mono font-black text-[var(--error)]">&#9888; SKIP GARAGE &rarr; ROAD TRIP &amp; DRIFT NOW</div>
+              <div class="text-[var(--muted-foreground)]">Teaser path: high boost, 50/50 transaxle slides, 250K-mile deferred maintenance risk.</div>
+            </button>
+            <button id="choose-garage" class="p-3 rounded-xl border border-[var(--success)] bg-[var(--content)] text-left space-y-1 cursor-pointer">
+              <div class="font-mono font-black text-[var(--success)]">&#10003; BASELINE IN MOTOR BAKERY BAY (-$2,400)</div>
+              <div class="text-[var(--muted-foreground)]">Fresh belts, rollers, bearings &amp; fluids &rarr; survives 300+ miles of full-boost corners.</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Live Transaxle Drift & Engine Consequence Visual Canvas -->
+      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <span class="font-bold text-[var(--foreground)]">LIVE ROAD TRIP TELEMETRY // 50:50 TRANSAXLE</span>
+          <span id="run-status" class="px-2.5 py-0.5 rounded-full bg-[var(--content)] border border-[var(--primary)] text-[var(--primary)] font-bold">READY TO DRIVE</span>
+        </div>
+
+        <div class="relative rounded-xl overflow-hidden border border-[var(--border)]">
+          <canvas id="drift-canvas" class="block w-full h-64 sm:h-72"></canvas>
+          <div id="boom-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-center p-4 space-y-2">
+            <span class="px-3 py-1 rounded-full bg-[var(--error)] text-white font-mono text-xs font-black">MILE 264 // CATASTROPHIC ENGINE FAILURE</span>
+            <div class="text-xl sm:text-2xl font-black text-white tracking-tight">ROD #2 &amp; HEAD GASKET BLOWN</div>
+            <p class="text-xs text-slate-200 max-w-md">
+              250,000 miles + skipped garage baseline + full-boost transaxle drifting = billowing white smoke on the shoulder.
+            </p>
+            <div class="font-mono text-xs font-bold text-emerald-400 pt-1">MOTOR BAKERY &mdash; LIVE LISTINGS. REAL HAGGLES. REAL CONSEQUENCES.</div>
+          </div>
+        </div>
+
+        <!-- Live Dash Gauges -->
+        <div class="grid grid-cols-4 gap-2 text-xs font-mono text-center">
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-2">
+            <div class="text-[var(--muted-foreground)]">TRIP ODO</div>
+            <div id="g-odo" class="text-base font-black tabular-nums">000 MI</div>
+          </div>
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-2">
+            <div class="text-[var(--muted-foreground)]">BOOST</div>
+            <div id="g-boost" class="text-base font-black tabular-nums text-[var(--primary)]">0.0 PSI</div>
+          </div>
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-2">
+            <div class="text-[var(--muted-foreground)]">OIL TEMP</div>
+            <div id="g-temp" class="text-base font-black tabular-nums">185&deg;F</div>
+          </div>
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-2">
+            <div class="text-[var(--muted-foreground)]">BELT HEALTH</div>
+            <div id="g-health" class="text-base font-black tabular-nums text-[var(--warning)]">22%</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    const panels = { 1: document.getElementById("panel-1"), 2: document.getElementById("panel-2"), 3: document.getElementById("panel-3") };
+    const boomOverlay = document.getElementById("boom-overlay");
+    const runStatus = document.getElementById("run-status");
+    const gOdo = document.getElementById("g-odo");
+    const gBoost = document.getElementById("g-boost");
+    const gTemp = document.getElementById("g-temp");
+    const gHealth = document.getElementById("g-health");
+
+    let simMode = "idle"; // idle | skip_drive | garage_drive | blown | survived
+    let miles = 0;
+    let t = 0;
+    let smokes = [];
+    let currentPrice = 14900;
+
+    function setBeat(b) {
+      document.querySelectorAll(".beat-pill").forEach(p => p.setAttribute("aria-pressed", p.dataset.beat === String(b) ? "true" : "false"));
+      panels[1].classList.toggle("hidden", b !== 1);
+      panels[2].classList.toggle("hidden", b !== 2);
+      panels[3].classList.toggle("hidden", b < 3);
+    }
+
+    document.querySelectorAll(".beat-pill").forEach(p => {
+      p.addEventListener("click", () => {
+        const b = Number(p.dataset.beat);
+        setBeat(b);
+        if (b === 4 && simMode === "idle") startDrive("skip_drive");
+      });
+    });
+
+    document.getElementById("go-haggle").addEventListener("click", () => setBeat(2));
+    document.getElementById("go-fork").addEventListener("click", () => setBeat(3));
+
+    document.querySelectorAll(".tactic-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const box = document.getElementById("chat-box");
+        if (btn.dataset.tactic === "belt") {
+          currentPrice = 12900;
+          box.innerHTML += `<div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--primary)]"><strong>You:</strong> Zero belt/bearing records at 250K miles — I'm risking an engine on the drive home.</div>`;
+          box.innerHTML += `<div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]"><strong>Seller:</strong> Fair point... fine, $12,900.</div>`;
+          document.getElementById("price-tag").textContent = "OFFER: $12,900";
+        } else {
+          currentPrice = 11200;
+          box.innerHTML += `<div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--primary)]"><strong>You:</strong> Cash today, $11,200, I'll drive it away as-is.</div>`;
+          box.innerHTML += `<div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--success)]"><strong>Seller:</strong> Deal. Keys are yours. Good luck!</div>`;
+          document.getElementById("price-tag").textContent = "CLOSED: $11,200";
+          document.getElementById("go-fork").classList.remove("hidden");
+        }
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+      });
+    });
+
+    function startDrive(mode) {
+      simMode = mode;
+      miles = 0;
+      smokes = [];
+      boomOverlay.classList.add("hidden");
+      setBeat(4);
+      runStatus.textContent = mode === "skip_drive" ? "ROMPING UNSERVICED 951!" : "BASELINED 951 · FULL BOOST";
+      runStatus.style.color = mode === "skip_drive" ? "var(--warning)" : "var(--success)";
+      runStatus.style.borderColor = mode === "skip_drive" ? "var(--warning)" : "var(--success)";
+    }
+
+    document.getElementById("choose-skip").addEventListener("click", () => startDrive("skip_drive"));
+    document.getElementById("choose-garage").addEventListener("click", () => startDrive("garage_drive"));
+    document.getElementById("btn-autoplay").addEventListener("click", () => startDrive("skip_drive"));
+
+    // Canvas Rendering (Theme-Aware Winding Road + 50:50 Transaxle Drift + Smoke Failure)
+    const canvas = document.getElementById("drift-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function getPal() {
+      const s = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains("light");
+      return {
+        grass: isLight ? "#c6d6c3" : "#0b1714",
+        road: isLight ? "#334155" : "#161d24",
+        stripe: "#f59e0b",
+        car: "#dc2626",
+        ok: s.getPropertyValue("--success").trim() || "#10b981",
+        err: s.getPropertyValue("--error").trim() || "#ef4444"
+      };
+    }
+    let pal = getPal();
+    window.addEventListener("themechange", () => { pal = getPal(); });
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = canvas.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.round(r.width * dpr));
+      canvas.height = Math.max(240, Math.round(r.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function animate() {
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+      const driving = simMode === "skip_drive" || simMode === "garage_drive";
+      if (driving) {
+        t += 0.055;
+        miles += 0.85;
+      } else {
+        t += 0.015;
+      }
+
+      // Compute telemetry
+      const boost = driving ? (11.5 + 4.8 * Math.abs(Math.sin(t * 0.9))) : 0;
+      const temp = simMode === "skip_drive" ? Math.min(282, 185 + miles * 0.37)
+                 : simMode === "blown" ? 282
+                 : simMode === "garage_drive" ? Math.min(212, 185 + miles * 0.08)
+                 : 185;
+      const health = simMode === "skip_drive" ? Math.max(0, Math.round(22 - miles * 0.084))
+                   : simMode === "blown" ? 0
+                   : simMode === "garage_drive" || simMode === "survived" ? 97
+                   : 22;
+
+      if (simMode === "skip_drive" && miles >= 264) {
+        simMode = "blown";
+        miles = 264;
+        boomOverlay.classList.remove("hidden");
+        runStatus.textContent = "ENGINE BLOWN AT 264 MI";
+        runStatus.style.color = "var(--error)";
+        runStatus.style.borderColor = "var(--error)";
+      } else if (simMode === "garage_drive" && miles >= 320) {
+        simMode = "survived";
+        runStatus.textContent = "320 MI CLEARED · ZERO FAILURE!";
+        runStatus.style.color = "var(--success)";
+      }
+
+      gOdo.textContent = `${String(Math.round(miles)).padStart(3, "0")} MI`;
+      gBoost.textContent = `${boost.toFixed(1)} PSI`;
+      gTemp.textContent = `${Math.round(temp)}°F`;
+      gTemp.style.color = temp > 245 ? "var(--error)" : temp > 220 ? "var(--warning)" : "var(--foreground)";
+      gHealth.textContent = `${health}%`;
+      gHealth.style.color = health < 12 ? "var(--error)" : health < 40 ? "var(--warning)" : "var(--success)";
+
+      // Draw Winding Coastal Highway
+      ctx.fillStyle = pal.grass;
+      ctx.fillRect(0, 0, w, h);
+
+      const roadW = 136;
+      ctx.lineWidth = roadW;
+      ctx.strokeStyle = pal.road;
+      ctx.beginPath();
+      for (let y = 0; y <= h; y += 8) {
+        const cx = w * 0.5 + Math.sin((y * 0.015) - t * 1.4) * (w * 0.16);
+        if (y === 0) ctx.moveTo(cx, y);
+        else ctx.lineTo(cx, y);
+      }
+      ctx.stroke();
+
+      // Center yellow dashed stripe
+      ctx.save();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = pal.stripe;
+      ctx.setLineDash([16, 16]);
+      ctx.lineDashOffset = -t * 70;
+      ctx.beginPath();
+      for (let y = 0; y <= h; y += 8) {
+        const cx = w * 0.5 + Math.sin((y * 0.015) - t * 1.4) * (w * 0.16);
+        if (y === 0) ctx.moveTo(cx, y);
+        else ctx.lineTo(cx, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Car Position & 50:50 Transaxle Slip Angle
+      const carY = h * 0.66;
+      const roadX = w * 0.5 + Math.sin((carY * 0.015) - t * 1.4) * (w * 0.16);
+      const slope = Math.cos((carY * 0.015) - t * 1.4);
+      const carX = simMode === "blown" ? roadX + roadW * 0.36 : roadX;
+      const driftAngle = driving ? slope * 0.52 : (simMode === "blown" ? 0.12 : 0);
+
+      // Emit tire smoke on sharp drift or thick white engine smoke when blown
+      if (driving && Math.abs(slope) > 0.55) {
+        smokes.push({ x: carX - 10, y: carY + 24, r: 6, a: 0.45, vy: 2.2, color: "220,225,230" });
+        smokes.push({ x: carX + 10, y: carY + 24, r: 6, a: 0.45, vy: 2.2, color: "220,225,230" });
+      }
+      if (simMode === "blown") {
+        smokes.push({ x: carX + (Math.random() - 0.5) * 14, y: carY - 18, r: 10, a: 0.72, vy: -1.4, color: "245,248,255" });
+      }
+
+      smokes = smokes.filter(s => s.a > 0.03);
+      smokes.forEach(s => {
+        s.y += s.vy;
+        s.r += 0.55;
+        s.a *= 0.94;
+        ctx.fillStyle = `rgba(${s.color}, ${s.a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw Stylized Guards-Red Porsche 944 Turbo Top-Down Silhouette
+      ctx.save();
+      ctx.translate(carX, carY);
+      ctx.rotate(driftAngle);
+      // Shadow
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fillRect(-15, -26, 34, 58);
+      // Body
+      ctx.fillStyle = pal.car;
+      ctx.beginPath();
+      ctx.roundRect(-16, -28, 32, 56, 8);
+      ctx.fill();
+      // Wide 944 rear fender haunches & windshield
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(-12, -11, 24, 14); // windshield
+      ctx.fillRect(-11, 8, 22, 14);   // rear hatch glass
+      // Pop-up headlights
+      ctx.fillStyle = "#fef08a";
+      ctx.fillRect(-13, -27, 7, 4);
+      ctx.fillRect(6, -27, 7, 4);
+      // Hazard blinkers if blown
+      if (simMode === "blown" && Math.floor(t * 10) % 2 === 0) {
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(-15, 24, 7, 4);
+        ctx.fillRect(8, 24, 7, 4);
+      }
+      ctx.restore();
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>

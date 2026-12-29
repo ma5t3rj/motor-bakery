@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Motor Bakery — Marketplace Negotiator &amp; Real-Earth Test-Drive Prototype</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .pill-filter[aria-pressed="true"] {
+      background: var(--foreground);
+      color: var(--background);
+      border-color: var(--foreground);
+    }
+    .render-btn[aria-pressed="true"] {
+      background: var(--success);
+      color: #06140e;
+      border-color: var(--success);
+      font-weight: 700;
+    }
+    canvas { touch-action: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto p-3 sm:p-5 space-y-4 min-w-0">
+
+    <!-- Top Studio Game Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="h-10 w-10 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-center justify-center font-mono font-bold text-sm text-[var(--primary)] shrink-0">MB</div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">MOTOR BAKERY</h1>
+            <span class="px-2 py-0.5 rounded-full text-xs font-mono bg-[var(--content)] border border-[var(--border)] text-[var(--success)]">PLAYABLE PROTOTYPE v0.1</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Scroll Masked Marketplace Listings &rarr; Negotiate &amp; Inspect &rarr; Buy &amp; Wrench &rarr; Test-Drive on Earth Roads (+ ComfyUI Depth Pass)</p>
+        </div>
+      </div>
+
+      <!-- Live Player Wallet + Character Chip -->
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center gap-2">
+          <span class="text-[var(--muted-foreground)]">ONE AVATAR:</span>
+          <span class="font-bold text-[var(--foreground)]">@ma5t3rj</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center gap-2">
+          <span class="text-[var(--muted-foreground)]">CASH:</span>
+          <span id="hud-cash" class="font-bold text-[var(--success)] tabular-nums">$15,000</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] flex items-center gap-2">
+          <span class="text-[var(--muted-foreground)]">GARAGE:</span>
+          <span id="hud-garage-count" class="font-bold text-[var(--foreground)] tabular-nums">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Game Loop Navigation Tabs -->
+    <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1" role="tablist" aria-label="Motor Bakery Game Loop">
+      <button type="button" role="tab" data-tab="market" aria-selected="true" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer transition">
+        1. Marketplace Feed
+      </button>
+      <button type="button" role="tab" data-tab="negotiate" aria-selected="false" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer transition">
+        2. Negotiate &amp; Inspect <span id="tab-neg-badge" class="ml-1 font-mono opacity-80"></span>
+      </button>
+      <button type="button" role="tab" data-tab="garage" aria-selected="false" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer transition">
+        3. Garage &amp; Wrench Bay <span id="tab-gar-badge" class="ml-1 font-mono opacity-80">(0)</span>
+      </button>
+      <button type="button" role="tab" data-tab="drive" aria-selected="false" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--card)] cursor-pointer transition">
+        4. Earth Road Test-Drive (Playable + ComfyUI Pass)
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: MARKETPLACE FEED (PRIVACY-MASKED + IMPORT REAL LISTING)       -->
+    <!-- =================================================================== -->
+    <section id="panel-market" class="space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Vehicle category filter">
+          <button type="button" data-cat="all" aria-pressed="true" class="pill-filter px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--content)] cursor-pointer">All Listings</button>
+          <button type="button" data-cat="car" aria-pressed="false" class="pill-filter px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--content)] cursor-pointer">Cars</button>
+          <button type="button" data-cat="moto" aria-pressed="false" class="pill-filter px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--content)] cursor-pointer">Motorcycles</button>
+          <button type="button" data-cat="boat" aria-pressed="false" class="pill-filter px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--content)] cursor-pointer">Boats</button>
+          <button type="button" data-cat="build" aria-pressed="false" class="pill-filter px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--content)] cursor-pointer">Builds</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="toggle-import-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--primary)] text-[var(--primary)] cursor-pointer hover:opacity-90">
+            + Paste Real Marketplace Listing
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Custom Real Listing Importer (Privacy Auto-Masked) -->
+      <div id="import-drawer" class="hidden bg-[var(--card)] border border-[var(--primary)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Import Any Live Listing (Auto-Masks Seller Name for Privacy)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Paste details from Facebook Marketplace, Craigslist, or Boat Trader to negotiate &amp; test-drive it immediately.</p>
+          </div>
+          <button type="button" id="close-import-btn" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer">Close</button>
+        </div>
+        <form id="import-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+          <input id="imp-title" type="text" required placeholder="e.g., 1989 Porsche 944 S2" class="px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+          <select id="imp-cat" class="px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]">
+            <option value="car">Car</option>
+            <option value="moto">Motorcycle</option>
+            <option value="boat">Boat</option>
+            <option value="build">Custom Build</option>
+          </select>
+          <input id="imp-price" type="number" required min="500" max="250000" placeholder="Asking $ (e.g. 5500)" class="px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+          <input id="imp-city" type="text" placeholder="City (e.g., Naples, FL)" value="Naples, FL" class="px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)]" />
+          <button type="submit" class="px-3 py-2 rounded-lg font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Spawn Into Feed</button>
+        </form>
+      </div>
+
+      <!-- Listings Grid -->
+      <div id="listings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: SELLER NEGOTIATION & INSPECTION TABLE                        -->
+    <!-- =================================================================== -->
+    <section id="panel-negotiate" class="hidden space-y-4">
+      <div id="neg-empty" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-3">
+        <p class="text-sm font-semibold">Pick any car, motorcycle, boat, or build from the Marketplace Feed to start negotiating.</p>
+        <button type="button" onclick="switchTab('market')" class="px-4 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Browse Marketplace</button>
+      </div>
+
+      <div id="neg-active" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left Vehicle Dossier & Deal Math -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span id="neg-cat-tag" class="text-xs font-mono uppercase text-[var(--primary)] font-bold">CAR</span>
+              <h2 id="neg-title" class="text-base font-bold mt-0.5">Vehicle Title</h2>
+              <p id="neg-seller" class="text-xs text-[var(--muted-foreground)] font-mono">Seller #000 (Privacy Masked) · Naples, FL</p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-[var(--muted-foreground)]">Asking</div>
+              <div id="neg-ask" class="text-lg font-mono font-bold tabular-nums">$0</div>
+            </div>
+          </div>
+
+          <div id="neg-art-box" class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-3 flex items-center justify-center"></div>
+
+          <!-- Valuation & Leverage Meter -->
+          <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">M53 Fair Value Comp:</span>
+              <span id="neg-fair" class="font-mono font-bold tabular-nums">$0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">Current Seller Counter:</span>
+              <span id="neg-counter" class="font-mono font-bold text-[var(--warning)] tabular-nums">$0</span>
+            </div>
+            <div class="space-y-1 pt-1">
+              <div class="flex justify-between font-mono">
+                <span class="text-[var(--muted-foreground)]">Seller Patience</span>
+                <span id="neg-patience-lbl" class="font-bold">100%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]">
+                <div id="neg-patience-bar" class="h-full bg-[var(--success)] transition-all" style="width:100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Discovered Clues (Mechanical Leverage) -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Discovered Mechanical Clues</div>
+            <ul id="neg-clues" class="space-y-1 text-xs text-[var(--muted-foreground)] list-disc pl-4"></ul>
+          </div>
+
+          <!-- Quick Pre-Purchase Test Drive -->
+          <button type="button" id="neg-testdrive-btn" class="w-full py-2.5 rounded-lg text-xs font-bold border border-[var(--primary)] text-[var(--primary)] bg-[var(--content)] cursor-pointer hover:opacity-90">
+            Take Pre-Purchase Test Drive on Earth Roads &rarr;
+          </button>
+        </div>
+
+        <!-- Right Live Chat & Offer Controls -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
+              <div class="text-xs font-bold uppercase tracking-wider">Live Seller Negotiation Thread</div>
+              <span class="text-xs font-mono text-[var(--success)]">Privacy Mask ON</span>
+            </div>
+            <div id="neg-chat" class="space-y-2.5 max-h-72 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+
+          <!-- Tactical Inspection Moves -->
+          <div class="space-y-2.5 border-t border-[var(--card-border)] pt-3">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">1-Tap Mechanical Leverage Questions:</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-q="records" class="neg-q-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] cursor-pointer hover:border-[var(--primary)]">Ask Maintenance &amp; Flaws</button>
+              <button type="button" data-q="title" class="neg-q-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] cursor-pointer hover:border-[var(--primary)]">Verify Clean Title / VIN</button>
+              <button type="button" data-q="cash" class="neg-q-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] cursor-pointer hover:border-[var(--primary)]">Cash-Today Pickup Leverage</button>
+            </div>
+
+            <!-- Offer Slider + Submit -->
+            <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <label for="offer-slider" class="font-semibold">Your Cash Offer:</label>
+                <span id="offer-val" class="text-base font-mono font-bold text-[var(--primary)] tabular-nums">$0</span>
+              </div>
+              <input id="offer-slider" type="range" min="500" max="15000" step="100" class="w-full accent-[var(--primary)] cursor-pointer" />
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" id="send-offer-btn" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Send Offer to Seller</button>
+                <button type="button" id="buy-now-btn" class="py-2 px-3.5 rounded-lg text-xs font-bold bg-[var(--success)] text-[#06140e] cursor-pointer">Buy at Current Price</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: MOTOR BAKERY GARAGE & WRENCH BAY                             -->
+    <!-- =================================================================== -->
+    <section id="panel-garage" class="hidden space-y-4">
+      <div id="garage-empty" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-3">
+        <p class="text-sm font-semibold">Your Motor Bakery 20&times;40 bay is empty. Negotiate and buy your first vehicle to start wrenching.</p>
+        <button type="button" onclick="switchTab('market')" class="px-4 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Go to Marketplace</button>
+      </div>
+      <div id="garage-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: PLAYABLE REAL-EARTH ROAD TEST-DRIVE + COMFYUI DEPTH PASS     -->
+    <!-- =================================================================== -->
+    <section id="panel-drive" class="hidden space-y-3.5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="font-semibold text-[var(--muted-foreground)]">Vehicle:</label>
+          <select id="drive-vehicle-select" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] font-semibold"></select>
+
+          <label class="font-semibold text-[var(--muted-foreground)] ml-1">Earth Zone:</label>
+          <select id="drive-zone-select" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] font-semibold">
+            <option value="naples">Naples Pier · Gulf Shore Blvd (26.1319°N, 81.8058°W)</option>
+            <option value="tamiami">Tamiami Trail · Everglades Run (25.8601°N, 81.0348°W)</option>
+            <option value="sanibel">Sanibel Causeway · Gulf Bridge (26.4730°N, 82.0265°W)</option>
+            <option value="gulf">Gulf of Mexico · Open Water Channel (Boat Mode)</option>
+          </select>
+        </div>
+
+        <!-- Live ComfyUI Coded-Cinema Pass Mode Switcher -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Render pass mode">
+          <button type="button" data-render="beauty" aria-pressed="true" class="render-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer">Earth 3D Beauty</button>
+          <button type="button" data-render="depth" aria-pressed="false" class="render-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer">ComfyUI Z-Depth Pass</button>
+          <button type="button" data-render="normal" aria-pressed="false" class="render-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer">Normal + Vectors</button>
+          <button type="button" id="capture-frame-btn" class="px-2.5 py-1.5 rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--content)] font-semibold cursor-pointer">Export Pass PNG</button>
+        </div>
+      </div>
+
+      <!-- Interactive Playable Driving Canvas -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+        <div class="relative w-full rounded-lg overflow-hidden border border-[var(--card-border)]">
+          <canvas id="drive-canvas" width="960" height="460" class="w-full h-auto block"></canvas>
+        </div>
+
+        <!-- Touch/Click Controls + Keyboard Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-left" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono font-bold select-none cursor-pointer">&larr; STEER L</button>
+            <button type="button" id="btn-right" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono font-bold select-none cursor-pointer">STEER R &rarr;</button>
+            <button type="button" id="btn-gas" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-mono font-bold select-none cursor-pointer">GAS (W/&uarr;)</button>
+            <button type="button" id="btn-boost" class="px-3.5 py-2 rounded-lg bg-[var(--warning)] text-[#111] font-mono font-bold select-none cursor-pointer">TURBO (SPACE)</button>
+          </div>
+          <div class="font-mono text-[var(--muted-foreground)]">
+            Controls: <strong class="text-[var(--foreground)]">W / A / S / D</strong> or <strong class="text-[var(--foreground)]">Arrows</strong> + <strong class="text-[var(--foreground)]">Space</strong> Boost &middot; Toggle <strong class="text-[var(--success)]">ComfyUI Z-Depth Pass</strong> live while driving!
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // MOTOR BAKERY — PLAYABLE STATE & DATA MODEL
+    // =========================================================================
+    const INITIAL_LISTINGS = [
+      {
+        id: "porsche-944t",
+        title: "1986 Porsche 944 Turbo (Guard's White)",
+        cat: "car",
+        city: "Naples, FL",
+        sellerAlias: "Seller #418 (Privacy Masked)",
+        ask: 6800,
+        fairValue: 8900,
+        minAccept: 5300,
+        mileage: "118,400 mi · 5-Speed Manual",
+        topSpeed: 152,
+        accel: 82,
+        handling: 91,
+        accent: "#10b981",
+        summary: "Runs & drives strong, minor fender dent, needs wastegate preload check & timing belt records unverified.",
+        clues: {
+          records: "No receipt for the last timing belt & water pump service — that's an $1,100 job you can use for immediate price leverage.",
+          title: "Clean Florida title in seller's name, VIN verified clean — zero salvage history.",
+          cash: "Seller is clearing garage space before the weekend and strongly prefers fast cash pickup."
+        },
+        upgrades: [
+          { id: "u1", name: "Wastegate Preload (+1.8mm) & Boost Leak Fix", cost: 280, speed: 12, handling: 4, valueAdd: 950 },
+          { id: "u2", name: "FCP Euro Timing Belt & Water Pump Kit", cost: 620, speed: 5, handling: 3, valueAdd: 1650 },
+          { id: "u3", name: "Coilovers & Sticky 200TW Street Tires", cost: 1150, speed: 8, handling: 14, valueAdd: 1800 }
+        ]
+      },
+      {
+        id: "yamaha-xs1100",
+        title: "1979 Yamaha XS1100 Inline-Four Cafe Project",
+        cat: "moto",
+        city: "Fort Myers, FL",
+        sellerAlias: "Seller #207 (Privacy Masked)",
+        ask: 2400,
+        fairValue: 3400,
+        minAccept: 1750,
+        mileage: "24,900 mi · Shaft Drive",
+        topSpeed: 134,
+        accel: 88,
+        handling: 79,
+        accent: "#f59e0b",
+        summary: "Starts on choke, carbs need ultrasonic sync, vintage steel tank is straight with fresh patina.",
+        clues: {
+          records: "Carb #3 floats stick slightly at idle and front fork seals weep — easy $350 weekend rebuild.",
+          title: "Clean Florida motorcycle title in hand, matching frame & engine numbers.",
+          cash: "Been listed 19 days — seller is tired of Marketplace flakes and ready to deal."
+        },
+        upgrades: [
+          { id: "u1", name: "4-Carb Ultrasonic Rebuild & Sync", cost: 220, speed: 14, handling: 5, valueAdd: 850 },
+          { id: "u2", name: "Progressive Fork Springs & Braided Lines", cost: 340, speed: 4, handling: 16, valueAdd: 750 }
+        ]
+      },
+      {
+        id: "ducati-s4rs",
+        title: "2006 Ducati Monster S4RS Testastretta",
+        cat: "moto",
+        city: "Sarasota, FL",
+        sellerAlias: "Seller #889 (Privacy Masked)",
+        ask: 7900,
+        fairValue: 9600,
+        minAccept: 6600,
+        mileage: "16,200 mi · Ohlins Suspension",
+        topSpeed: 158,
+        accel: 96,
+        handling: 94,
+        accent: "#ef4444",
+        summary: "Dry clutch symphony, carbon fenders, Desmo valve service due in 1,800 miles.",
+        clues: {
+          records: "Desmo belt & valve service is coming due — great $900 negotiation chip.",
+          title: "Clean title, both black keys + red master key included.",
+          cash: "Seller already bought a track bike and wants this gone cleanly."
+        },
+        upgrades: [
+          { id: "u1", name: "Desmo Timing Belts & Valve Clearance", cost: 780, speed: 8, handling: 4, valueAdd: 1500 },
+          { id: "u2", name: "Termignoni Full Exhaust & ECU Map", cost: 1100, speed: 15, handling: 6, valueAdd: 1900 }
+        ]
+      },
+      {
+        id: "gulf-skiff-21",
+        title: "21ft Gulf Center Console Skiff · 150HP 4-Stroke",
+        cat: "boat",
+        city: "Cape Coral, FL",
+        sellerAlias: "Seller #512 (Privacy Masked)",
+        ask: 9500,
+        fairValue: 12200,
+        minAccept: 7800,
+        mileage: "640 Engine Hours · Aluminum Trailer",
+        topSpeed: 48,
+        accel: 72,
+        handling: 80,
+        accent: "#06b6d4",
+        summary: "Solid fiberglass hull, Garmin chartplotter works, upholstery sun-checked, trailer hubs need grease.",
+        clues: {
+          records: "Lower unit gear oil & impeller haven't been changed this season + trailer tires are 5 years old.",
+          title: "Clean Florida vessel title & trailer registration ready for transfer.",
+          cash: "Marina storage fee renews on the 1st — seller is motivated to close this week."
+        },
+        upgrades: [
+          { id: "u1", name: "100-Hr Impeller, Plugs & Lower Unit Service", cost: 450, speed: 6, handling: 8, valueAdd: 1300 },
+          { id: "u2", name: "Stainless Prop & Trim Tabs", cost: 680, speed: 9, handling: 14, valueAdd: 1450 }
+        ]
+      },
+      {
+        id: "miata-na-build",
+        title: "1994 Mazda Miata NA · Rollbar & Coilover Build",
+        cat: "build",
+        city: "Naples, FL",
+        sellerAlias: "Seller #331 (Privacy Masked)",
+        ask: 4200,
+        fairValue: 5400,
+        minAccept: 3400,
+        mileage: "149,000 mi · 1.8L Torsen LSD",
+        topSpeed: 128,
+        accel: 78,
+        handling: 95,
+        accent: "#8b5cf6",
+        summary: "Hard Dog rollbar installed, pop-up headlights crisp, soft top has one small patch near rear window.",
+        clues: {
+          records: "Rear window zipper is torn and AC needs a recharge — solid $650 negotiation leverage.",
+          title: "Clean Florida title, zero rust underneath.",
+          cash: "Owner is moving apartments and loses second parking spot next week."
+        },
+        upgrades: [
+          { id: "u1", name: "New Canvas Soft Top & Glass Window", cost: 520, speed: 2, handling: 4, valueAdd: 1150 },
+          { id: "u2", name: "Lightweight 15x8 Wheels & Alignment", cost: 790, speed: 6, handling: 15, valueAdd: 1200 }
+        ]
+      },
+      {
+        id: "transit-studio-van",
+        title: "2018 Transit High-Roof · Mobile AI Cinema Rig Build",
+        cat: "build",
+        city: "Port Charlotte, FL",
+        sellerAlias: "Seller #704 (Privacy Masked)",
+        ask: 11200,
+        fairValue: 13800,
+        minAccept: 9600,
+        mileage: "132,000 mi · 400W Solar + Inverter",
+        topSpeed: 108,
+        accel: 65,
+        handling: 72,
+        accent: "#eab308",
+        summary: "Insulated walls, lithium battery bank already wired for mobile RTX workstation & camera charging.",
+        clues: {
+          records: "Front brake pads at 25% and sliding door roller squeaks — easy $450 shop refresh.",
+          title: "Clean commercial-free Florida title, maintenance logs in glovebox.",
+          cash: "Seller finished cross-country trip and wants a clean local cash deal."
+        },
+        upgrades: [
+          { id: "u1", name: "Starlink Roof Mount + 800W Solar Upgrade", cost: 950, speed: 0, handling: 5, valueAdd: 2100 },
+          { id: "u2", name: "Heavy-Duty Brakes & Bilstein Shocks", cost: 640, speed: 4, handling: 14, valueAdd: 1200 }
+        ]
+      }
+    ];
+
+    const state = {
+      cash: 15000,
+      listings: JSON.parse(JSON.stringify(INITIAL_LISTINGS)),
+      catFilter: "all",
+      activeNegId: null,
+      negSessions: {}, // id -> { counter, patience, revealedClues: Set, messages: [], walkedAway }
+      garage: [],      // owned vehicle objects with appliedUpgrades: []
+      activeDriveId: "porsche-944t",
+      driveZone: "naples",
+      renderMode: "beauty" // 'beauty' | 'depth' | 'normal'
+    };
+
+    function fmtMoney(n) {
+      return "$" + Math.round(n).toLocaleString();
+    }
+
+    function catLabel(cat) {
+      return { car: "CAR", moto: "MOTORCYCLE", boat: "BOAT", build: "CUSTOM BUILD" }[cat] || "VEHICLE";
+    }
+
+    // Minimal crisp SVG vehicle silhouette per category
+    function vehicleSvg(v, w = 220, h = 84) {
+      const c = v.accent || "#10b981";
+      if (v.cat === "moto") {
+        return `<svg width="${w}" height="${h}" viewBox="0 0 220 84" fill="none" aria-hidden="true">
+          <circle cx="54" cy="60" r="18" stroke="currentColor" stroke-width="5"/>
+          <circle cx="54" cy="60" r="6" fill="${c}"/>
+          <circle cx="166" cy="60" r="18" stroke="currentColor" stroke-width="5"/>
+          <circle cx="166" cy="60" r="6" fill="${c}"/>
+          <path d="M54 60 L92 36 L138 34 L166 60 M92 36 L80 20 L102 20 M138 34 L148 20 L160 22" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M90 36 Q116 24 140 34 L126 48 L88 48 Z" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="2"/>
+        </svg>`;
+      }
+      if (v.cat === "boat") {
+        return `<svg width="${w}" height="${h}" viewBox="0 0 220 84" fill="none" aria-hidden="true">
+          <path d="M22 50 L188 44 L198 56 L174 68 L36 68 Z" fill="${c}" fill-opacity="0.28" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="94" y="24" width="28" height="24" rx="4" stroke="currentColor" stroke-width="3"/>
+          <path d="M94 24 L112 16 L122 24" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
+          <rect x="16" y="42" width="12" height="20" rx="2" fill="currentColor"/>
+          <path d="M18 76 Q55 70 92 76 T166 76 T204 76" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      // Car / Build
+      return `<svg width="${w}" height="${h}" viewBox="0 0 220 84" fill="none" aria-hidden="true">
+        <path d="M24 54 L36 38 L74 34 L106 20 L156 22 L182 36 L198 44 L198 58 L24 58 Z" fill="${c}" fill-opacity="0.25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M82 34 L108 24 L148 25 L168 35 Z" fill="currentColor" fill-opacity="0.18"/>
+        <circle cx="60" cy="60" r="14" fill="var(--background)" stroke="currentColor" stroke-width="4.5"/>
+        <circle cx="60" cy="60" r="5" fill="${c}"/>
+        <circle cx="162" cy="60" r="14" fill="var(--background)" stroke="currentColor" stroke-width="4.5"/>
+        <circle cx="162" cy="60" r="5" fill="${c}"/>
+      </svg>`;
+    }
+
+    function updateHeaderHud() {
+      document.getElementById("hud-cash").textContent = fmtMoney(state.cash);
+      document.getElementById("hud-garage-count").textContent = String(state.garage.length);
+      document.getElementById("tab-gar-badge").textContent = `(${state.garage.length})`;
+      const negV = state.listings.find(x => x.id === state.activeNegId);
+      document.getElementById("tab-neg-badge").textContent = negV ? `· ${negV.title.split(" ").slice(0,2).join(" ")}` : "";
+    }
+
+    function switchTab(tab) {
+      ["market", "negotiate", "garage", "drive"].forEach(t => {
+        document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
+        document.querySelector(`.tab-btn[data-tab="${t}"]`).setAttribute("aria-selected", String(t === tab));
+      });
+      if (tab === "garage") renderGarage();
+      if (tab === "drive") {
+        populateDriveSelect();
+        startDriveLoop();
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // TAB 1: MARKETPLACE RENDER & CUSTOM LISTING IMPORT
+    // =========================================================================
+    function renderListings() {
+      const grid = document.getElementById("listings-grid");
+      const items = state.listings.filter(v => state.catFilter === "all" || v.cat === state.catFilter);
+      grid.innerHTML = items.map(v => {
+        const owned = state.garage.some(g => g.id === v.id);
+        const spread = v.fairValue - v.ask;
+        return `
+          <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--content)] border border-[var(--card-border)]" style="color:${v.accent}">${catLabel(v.cat)}</span>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">${v.city}</span>
+              </div>
+              <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] py-3 px-2 flex items-center justify-center">
+                ${vehicleSvg(v, 200, 74)}
+              </div>
+              <div>
+                <h3 class="text-sm font-bold leading-snug">${v.title}</h3>
+                <p class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${v.mileage} &middot; ${v.sellerAlias}</p>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${v.summary}</p>
+            </div>
+            <div class="space-y-2.5 pt-2 border-t border-[var(--card-border)]">
+              <div class="flex items-baseline justify-between">
+                <div>
+                  <span class="text-base font-mono font-bold tabular-nums">${fmtMoney(v.ask)}</span>
+                  <span class="text-xs text-[var(--muted-foreground)] ml-1">asking</span>
+                </div>
+                <span class="text-xs font-mono text-[var(--success)]">Est. Value ${fmtMoney(v.fairValue)} (${spread >= 0 ? "+" : ""}${fmtMoney(spread)})</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${owned
+                  ? `<button type="button" onclick="openGarageVehicle('${v.id}')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-[var(--success)] text-[#06140e] cursor-pointer">Owned · Open in Garage</button>`
+                  : `<button type="button" onclick="startNegotiation('${v.id}')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Inspect &amp; Negotiate</button>`
+                }
+                <button type="button" onclick="quickTestDrive('${v.id}')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--content)] border border-[var(--border)] cursor-pointer hover:border-[var(--primary)]">Drive</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".pill-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.catFilter = btn.dataset.cat;
+        document.querySelectorAll(".pill-filter").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+        renderListings();
+      });
+    });
+
+    document.getElementById("toggle-import-btn").addEventListener("click", () => {
+      document.getElementById("import-drawer").classList.toggle("hidden");
+    });
+    document.getElementById("close-import-btn").addEventListener("click", () => {
+      document.getElementById("import-drawer").classList.add("hidden");
+    });
+
+    document.getElementById("import-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const title = document.getElementById("imp-title").value.trim();
+      const cat = document.getElementById("imp-cat").value;
+      const ask = Math.max(500, parseInt(document.getElementById("imp-price").value, 10) || 4000);
+      const city = document.getElementById("imp-city").value.trim() || "Naples, FL";
+      const id = "custom-" + Date.now();
+      const randNum = Math.floor(100 + Math.random() * 899);
+      const item = {
+        id,
+        title,
+        cat,
+        city,
+        sellerAlias: `Seller #${randNum} (Auto-Masked)`,
+        ask,
+        fairValue: Math.round(ask * 1.22),
+        minAccept: Math.round(ask * 0.78),
+        mileage: "Imported Live Listing",
+        topSpeed: cat === "boat" ? 52 : (cat === "moto" ? 145 : 138),
+        accel: 84,
+        handling: 85,
+        accent: "#10b981",
+        summary: "User-imported real Marketplace listing — personal seller identifiers stripped automatically for privacy.",
+        clues: {
+          records: "Seller admits routine fluids/belts are overdue — strong negotiation leverage right out of the gate.",
+          title: "Clean title verified on request — ready for local transfer.",
+          cash: "Seller says if you show up with cash today, they'll move on price."
+        },
+        upgrades: [
+          { id: "cu1", name: "Full Baseline Fluid, Belt & Inspection Kit", cost: Math.round(ask * 0.08), speed: 8, handling: 8, valueAdd: Math.round(ask * 0.18) },
+          { id: "cu2", name: "Motor Bakery Signature Tuning & Tires", cost: Math.round(ask * 0.12), speed: 12, handling: 14, valueAdd: Math.round(ask * 0.24) }
+        ]
+      };
+      state.listings.unshift(item);
+      e.target.reset();
+      document.getElementById("imp-city").value = "Naples, FL";
+      document.getElementById("import-drawer").classList.add("hidden");
+      renderListings();
+      startNegotiation(id);
+    });
+
+    // =========================================================================
+    // TAB 2: INTERACTIVE SELLER NEGOTIATION ENGINE
+    // =========================================================================
+    function getOrCreateSession(v) {
+      if (!state.negSessions[v.id]) {
+        state.negSessions[v.id] = {
+          counter: v.ask,
+          patience: 100,
+          revealedClues: new Set(),
+          walkedAway: false,
+          messages: [
+            { sender: "system", text: `Privacy mask active — negotiating with ${v.sellerAlias} in ${v.city}. Ask mechanical questions to uncover leverage before firing an offer.` },
+            { sender: "seller", text: `Hey! Still available. Asking ${fmtMoney(v.ask)} for the ${v.title}. Serious buyers only.` }
+          ]
+        };
+      }
+      return state.negSessions[v.id];
+    }
+
+    window.startNegotiation = function(id) {
+      state.activeNegId = id;
+      updateHeaderHud();
+      renderNegotiation();
+      switchTab("negotiate");
+    };
+
+    window.openGarageVehicle = function(id) {
+      switchTab("garage");
+    };
+
+    window.quickTestDrive = function(id) {
+      const v = state.listings.find(x => x.id === id);
+      state.activeDriveId = id;
+      if (v && v.cat === "boat") {
+        state.driveZone = "gulf";
+        document.getElementById("drive-zone-select").value = "gulf";
+      } else if (state.driveZone === "gulf") {
+        state.driveZone = "naples";
+        document.getElementById("drive-zone-select").value = "naples";
+      }
+      switchTab("drive");
+    };
+
+    function renderNegotiation() {
+      const v = state.listings.find(x => x.id === state.activeNegId);
+      const emptyEl = document.getElementById("neg-empty");
+      const activeEl = document.getElementById("neg-active");
+      if (!v) {
+        emptyEl.classList.remove("hidden");
+        activeEl.classList.add("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+      activeEl.classList.remove("hidden");
+
+      const sess = getOrCreateSession(v);
+      document.getElementById("neg-cat-tag").textContent = catLabel(v.cat);
+      document.getElementById("neg-title").textContent = v.title;
+      document.getElementById("neg-seller").textContent = `${v.sellerAlias} · ${v.city} · ${v.mileage}`;
+      document.getElementById("neg-ask").textContent = fmtMoney(v.ask);
+      document.getElementById("neg-fair").textContent = fmtMoney(v.fairValue);
+      document.getElementById("neg-counter").textContent = fmtMoney(sess.counter);
+      document.getElementById("neg-art-box").innerHTML = vehicleSvg(v, 240, 86);
+
+      const pBar = document.getElementById("neg-patience-bar");
+      pBar.style.width = `${sess.patience}%`;
+      pBar.style.background = sess.patience > 50 ? "var(--success)" : (sess.patience > 25 ? "var(--warning)" : "var(--error)");
+      document.getElementById("neg-patience-lbl").textContent = `${sess.patience}%`;
+
+      const cluesEl = document.getElementById("neg-clues");
+      if (sess.revealedClues.size === 0) {
+        cluesEl.innerHTML = `<li class="italic">No mechanical clues uncovered yet — tap a leverage question on the right.</li>`;
+      } else {
+        cluesEl.innerHTML = Array.from(sess.revealedClues).map(k => `<li class="text-[var(--foreground)]">${v.clues[k]}</li>`).join("");
+      }
+
+      const chatEl = document.getElementById("neg-chat");
+      chatEl.innerHTML = sess.messages.map(m => {
+        if (m.sender === "system") {
+          return `<div class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-mono">${m.text}</div>`;
+        }
+        const isMe = m.sender === "me";
+        return `
+          <div class="flex ${isMe ? "justify-end" : "justify-start"}">
+            <div class="max-w-[85%] px-3 py-2 rounded-xl border ${isMe ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]"}">
+              <div class="text-[11px] opacity-75 font-mono mb-0.5">${isMe ? "You (@ma5t3rj)" : v.sellerAlias}</div>
+              <div>${m.text}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      chatEl.scrollTop = chatEl.scrollHeight;
+
+      const slider = document.getElementById("offer-slider");
+      const minOffer = Math.max(300, Math.round(v.ask * 0.5 / 100) * 100);
+      const maxOffer = Math.max(minOffer + 500, Math.round(v.ask * 1.05 / 100) * 100);
+      slider.min = minOffer;
+      slider.max = maxOffer;
+      const defaultVal = Math.max(minOffer, Math.min(maxOffer, Math.round(sess.counter * 0.88 / 100) * 100));
+      if (!slider.dataset.forId || slider.dataset.forId !== v.id) {
+        slider.value = defaultVal;
+        slider.dataset.forId = v.id;
+      }
+      document.getElementById("offer-val").textContent = fmtMoney(Number(slider.value));
+
+      const owned = state.garage.some(g => g.id === v.id);
+      const buyBtn = document.getElementById("buy-now-btn");
+      const sendBtn = document.getElementById("send-offer-btn");
+      buyBtn.textContent = owned ? "Already in Garage" : `Buy Now (${fmtMoney(sess.counter)})`;
+      buyBtn.disabled = owned || sess.walkedAway || state.cash < sess.counter;
+      sendBtn.disabled = owned || sess.walkedAway;
+    }
+
+    document.getElementById("offer-slider").addEventListener("input", e => {
+      document.getElementById("offer-val").textContent = fmtMoney(Number(e.target.value));
+    });
+
+    document.querySelectorAll(".neg-q-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const v = state.listings.find(x => x.id === state.activeNegId);
+        if (!v) return;
+        const sess = getOrCreateSession(v);
+        if (sess.walkedAway) return;
+        const q = btn.dataset.q;
+        const qText = {
+          records: "Hey, quick check before I swing by — do you have maintenance receipts or any known mechanical items it needs?",
+          title: "Confirming you have a clean Florida title in hand and the VIN/hull ID matches?",
+          cash: "If everything checks out on a quick test drive, I have cash ready today to make pickup painless."
+        }[q];
+        sess.messages.push({ sender: "me", text: qText });
+        if (!sess.revealedClues.has(q)) {
+          sess.revealedClues.add(q);
+          // Revealing leverage gently softens seller counter!
+          const drop = q === "records" ? Math.round((v.ask - v.minAccept) * 0.22) : (q === "cash" ? Math.round((v.ask - v.minAccept) * 0.16) : 0);
+          if (drop > 0) {
+            sess.counter = Math.max(v.minAccept, Math.round((sess.counter - drop) / 50) * 50);
+          }
+          sess.messages.push({ sender: "seller", text: `${v.clues[q]} ${drop > 0 ? `Knowing that, I could come down to ${fmtMoney(sess.counter)}.` : "Everything checks out clean."}` });
+        } else {
+          sess.messages.push({ sender: "seller", text: "Like I mentioned earlier — happy to let you inspect it in person." });
+        }
+        renderNegotiation();
+      });
+    });
+
+    document.getElementById("send-offer-btn").addEventListener("click", () => {
+      const v = state.listings.find(x => x.id === state.activeNegId);
+      if (!v) return;
+      const sess = getOrCreateSession(v);
+      if (sess.walkedAway) return;
+      const offer = Number(document.getElementById("offer-slider").value);
+      sess.messages.push({ sender: "me", text: `Based on the inspection and comps, I can do ${fmtMoney(offer)} cash today.` });
+
+      // Leverage bonus from discovered clues lowers effective floor slightly
+      const clueBonus = sess.revealedClues.size * Math.round(v.ask * 0.02);
+      const effectiveFloor = Math.max(Math.round(v.ask * 0.65), v.minAccept - clueBonus);
+
+      if (offer >= sess.counter) {
+        sess.counter = offer;
+        sess.messages.push({ sender: "seller", text: `Deal! ${fmtMoney(offer)} works for me — click Buy Now to close and roll it into Motor Bakery!` });
+      } else if (offer >= effectiveFloor) {
+        const midpoint = Math.round(((offer + sess.counter) / 2) / 50) * 50;
+        if (Math.abs(offer - effectiveFloor) <= 200 || sess.revealedClues.size >= 2 && offer >= effectiveFloor) {
+          sess.counter = offer;
+          sess.messages.push({ sender: "seller", text: `You know your stuff mechanically. Alright, ${fmtMoney(offer)} cash — deal! Hit Buy Now.` });
+        } else {
+          sess.counter = Math.max(effectiveFloor, midpoint);
+          sess.patience = Math.max(15, sess.patience - 15);
+          sess.messages.push({ sender: "seller", text: `A bit tight, but I'll meet you at ${fmtMoney(sess.counter)} if you pick up today.` });
+        }
+      } else {
+        // Lowball hits seller patience
+        const penalty = offer < v.ask * 0.65 ? 40 : 25;
+        sess.patience = Math.max(0, sess.patience - penalty);
+        if (sess.patience <= 0) {
+          sess.walkedAway = true;
+          sess.messages.push({ sender: "seller", text: `Too low for me — I'm going to pass and sell to another buyer. Good luck!` });
+          sess.messages.push({ sender: "system", text: "Seller walked away. Pick another listing from the Marketplace Feed (or click Reset on another deal)." });
+        } else {
+          sess.messages.push({ sender: "seller", text: `Can't go down to ${fmtMoney(offer)}. Lowest I'm looking at right now is ${fmtMoney(sess.counter)}.` });
+        }
+      }
+      renderNegotiation();
+    });
+
+    document.getElementById("buy-now-btn").addEventListener("click", () => {
+      const v = state.listings.find(x => x.id === state.activeNegId);
+      if (!v) return;
+      const sess = getOrCreateSession(v);
+      if (state.cash < sess.counter || state.garage.some(g => g.id === v.id)) return;
+      state.cash -= sess.counter;
+      const ownedObj = {
+        ...JSON.parse(JSON.stringify(v)),
+        paidPrice: sess.counter,
+        appliedUpgrades: []
+      };
+      state.garage.push(ownedObj);
+      state.activeDriveId = v.id;
+      sess.messages.push({ sender: "system", text: `DEAL CLOSED at ${fmtMoney(sess.counter)}! Saved ${fmtMoney(v.ask - sess.counter)} off asking. Vehicle spawned into your Motor Bakery Garage Bay!` });
+      updateHeaderHud();
+      renderListings();
+      renderNegotiation();
+      switchTab("garage");
+    });
+
+    document.getElementById("neg-testdrive-btn").addEventListener("click", () => {
+      if (state.activeNegId) quickTestDrive(state.activeNegId);
+    });
+
+    // =========================================================================
+    // TAB 3: GARAGE & WRENCH BAY
+    // =========================================================================
+    function getVehicleStats(g) {
+      let spd = g.topSpeed, hdl = g.handling, val = g.fairValue, spent = g.paidPrice;
+      g.appliedUpgrades.forEach(uid => {
+        const u = g.upgrades.find(x => x.id === uid);
+        if (u) { spd += u.speed; hdl = Math.min(99, hdl + u.handling); val += u.valueAdd; spent += u.cost; }
+      });
+      return { spd, hdl, val, spent, equity: val - spent };
+    }
+
+    function renderGarage() {
+      const empty = document.getElementById("garage-empty");
+      const list = document.getElementById("garage-list");
+      if (!state.garage.length) {
+        empty.classList.remove("hidden");
+        list.innerHTML = "";
+        return;
+      }
+      empty.classList.add("hidden");
+      list.innerHTML = state.garage.map(g => {
+        const st = getVehicleStats(g);
+        return `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-mono font-bold" style="color:${g.accent}">${catLabel(g.cat)} · OWNED</span>
+                <h3 class="text-sm font-bold">${g.title}</h3>
+                <p class="text-xs font-mono text-[var(--muted-foreground)]">Bought: ${fmtMoney(g.paidPrice)} &middot; All-In: ${fmtMoney(st.spent)}</p>
+              </div>
+              <div class="text-right font-mono">
+                <div class="text-xs text-[var(--muted-foreground)]">Est. Value</div>
+                <div class="text-sm font-bold text-[var(--success)]">${fmtMoney(st.val)}</div>
+              </div>
+            </div>
+
+            <div class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] py-3 flex items-center justify-center">
+              ${vehicleSvg(g, 220, 76)}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs">
+              <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">TOP SPD</div>
+                <div class="font-bold">${st.spd} ${g.cat === "boat" ? "KTS" : "MPH"}</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">HANDLING</div>
+                <div class="font-bold">${st.hdl}/99</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">EQUITY</div>
+                <div class="font-bold ${st.equity >= 0 ? "text-[var(--success)]" : "text-[var(--error)]"}">${st.equity >= 0 ? "+" : ""}${fmtMoney(st.equity)}</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Wrench Bay Parts &amp; Upgrades</div>
+              ${g.upgrades.map(u => {
+                const done = g.appliedUpgrades.includes(u.id);
+                return `
+                  <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs">
+                    <div class="min-w-0">
+                      <div class="font-semibold">${u.name}</div>
+                      <div class="font-mono text-[var(--muted-foreground)]">+${u.speed} spd &middot; +${u.handling} hdl &middot; +${fmtMoney(u.valueAdd)} val</div>
+                    </div>
+                    ${done
+                      ? `<span class="px-2.5 py-1 rounded font-mono font-bold text-[var(--success)]">INSTALLED</span>`
+                      : `<button type="button" onclick="installUpgrade('${g.id}','${u.id}')" class="px-2.5 py-1 rounded-lg font-mono font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0" ${state.cash < u.cost ? "disabled" : ""}>${fmtMoney(u.cost)}</button>`
+                    }
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" onclick="quickTestDrive('${g.id}')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Test-Drive on Earth Roads &rarr;</button>
+              <button type="button" onclick="flipVehicle('${g.id}')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[var(--content)] border border-[var(--success)] text-[var(--success)] cursor-pointer">Flip (${fmtMoney(st.val)})</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.installUpgrade = function(gid, uid) {
+      const g = state.garage.find(x => x.id === gid);
+      if (!g || g.appliedUpgrades.includes(uid)) return;
+      const u = g.upgrades.find(x => x.id === uid);
+      if (!u || state.cash < u.cost) return;
+      state.cash -= u.cost;
+      g.appliedUpgrades.push(uid);
+      updateHeaderHud();
+      renderGarage();
+    };
+
+    window.flipVehicle = function(gid) {
+      const idx = state.garage.findIndex(x => x.id === gid);
+      if (idx === -1) return;
+      const g = state.garage[idx];
+      const st = getVehicleStats(g);
+      state.cash += st.val;
+      state.garage.splice(idx, 1);
+      updateHeaderHud();
+      renderListings();
+      renderGarage();
+    };
+
+    // =========================================================================
+    // TAB 4: PLAYABLE REAL-EARTH ROAD TEST-DRIVE + COMFYUI Z-DEPTH / NORMAL PASS
+    // =========================================================================
+    const drive = {
+      running: false,
+      x: 0,           // lane position [-1.2 .. 1.2]
+      speed: 22,      // current MPH/KTS
+      z: 0,           // forward distance
+      curve: 0,
+      targetCurve: 0,
+      keys: { left: false, right: false, up: false, down: false, boost: false },
+      traffic: [
+        { z: 120, lane: -0.55, speed: 32, color: "#94a3b8" },
+        { z: 270, lane: 0.55, speed: 38, color: "#f59e0b" },
+        { z: 420, lane: -0.1, speed: 35, color: "#38bdf8" }
+      ],
+      lat: 26.1319,
+      lon: -81.8058
+    };
+
+    const ZONE_COORDS = {
+      naples: { name: "NAPLES PIER · GULF SHORE BLVD", lat: 26.1319, lon: -81.8058, water: false },
+      tamiami: { name: "TAMIAMI TRAIL · EVERGLADES", lat: 25.8601, lon: -81.0348, water: false },
+      sanibel: { name: "SANIBEL CAUSEWAY · GULF BRIDGE", lat: 26.4730, lon: -82.0265, water: false },
+      gulf: { name: "GULF OF MEXICO · NAPLES BAY", lat: 26.1180, lon: -81.8290, water: true }
+    };
+
+    function populateDriveSelect() {
+      const sel = document.getElementById("drive-vehicle-select");
+      const all = state.listings;
+      sel.innerHTML = all.map(v => {
+        const owned = state.garage.some(g => g.id === v.id);
+        return `<option value="${v.id}" ${v.id === state.activeDriveId ? "selected" : ""}>${owned ? "[OWNED] " : "[TEST] "}${v.title}</option>`;
+      }).join("");
+    }
+
+    document.getElementById("drive-vehicle-select").addEventListener("change", e => {
+      state.activeDriveId = e.target.value;
+      const v = state.listings.find(x => x.id === state.activeDriveId);
+      if (v && v.cat === "boat") {
+        state.driveZone = "gulf";
+        document.getElementById("drive-zone-select").value = "gulf";
+      }
+    });
+
+    document.getElementById("drive-zone-select").addEventListener("change", e => {
+      state.driveZone = e.target.value;
+      const zc = ZONE_COORDS[state.driveZone];
+      drive.lat = zc.lat;
+      drive.lon = zc.lon;
+    });
+
+    document.querySelectorAll(".render-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.renderMode = btn.dataset.render;
+        document.querySelectorAll(".render-btn").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+    });
+
+    document.getElementById("capture-frame-btn").addEventListener("click", () => {
+      const canvas = document.getElementById("drive-canvas");
+      const a = document.createElement("a");
+      a.download = `motor_bakery_${state.renderMode}_pass_${Date.now()}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+
+    // Keyboard & touch controls
+    window.addEventListener("keydown", e => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") drive.keys.left = true;
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") drive.keys.right = true;
+      if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") { drive.keys.up = true; e.preventDefault(); }
+      if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") { drive.keys.down = true; e.preventDefault(); }
+      if (e.code === "Space") { drive.keys.boost = true; if (!document.getElementById("panel-drive").classList.contains("hidden")) e.preventDefault(); }
+    });
+    window.addEventListener("keyup", e => {
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") drive.keys.left = false;
+      if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") drive.keys.right = false;
+      if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") drive.keys.up = false;
+      if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") drive.keys.down = false;
+      if (e.code === "Space") drive.keys.boost = false;
+    });
+
+    function bindHold(id, key) {
+      const el = document.getElementById(id);
+      const on = () => { drive.keys[key] = true; };
+      const off = () => { drive.keys[key] = false; };
+      el.addEventListener("mousedown", on); el.addEventListener("mouseup", off); el.addEventListener("mouseleave", off);
+      el.addEventListener("touchstart", e => { e.preventDefault(); on(); }, { passive: false });
+      el.addEventListener("touchend", off);
+    }
+    bindHold("btn-left", "left");
+    bindHold("btn-right", "right");
+    bindHold("btn-gas", "up");
+    bindHold("btn-boost", "boost");
+
+    function getActiveDriveVehicle() {
+      const owned = state.garage.find(g => g.id === state.activeDriveId);
+      if (owned) {
+        const st = getVehicleStats(owned);
+        return { ...owned, topSpeed: st.spd, handling: st.hdl, isOwned: true };
+      }
+      const base = state.listings.find(v => v.id === state.activeDriveId) || state.listings[0];
+      return { ...base, isOwned: false };
+    }
+
+    let lastTs = 0;
+    function startDriveLoop() {
+      if (drive.running) return;
+      drive.running = true;
+      requestAnimationFrame(tickDrive);
+    }
+
+    function tickDrive(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (!document.getElementById("panel-drive").classList.contains("hidden")) {
+        updatePhysics(dt);
+        drawDriveCanvas();
+      }
+      requestAnimationFrame(tickDrive);
+    }
+
+    function updatePhysics(dt) {
+      const v = getActiveDriveVehicle();
+      const maxSpd = drive.keys.boost ? v.topSpeed * 1.18 : v.topSpeed;
+      if (drive.keys.up || drive.keys.boost) {
+        drive.speed += (drive.keys.boost ? 56 : 34) * dt;
+      } else if (drive.keys.down) {
+        drive.speed -= 65 * dt;
+      } else {
+        // Smooth coastal cruise drift
+        drive.speed += (34 - drive.speed) * 0.6 * dt;
+      }
+      drive.speed = Math.max(8, Math.min(maxSpd, drive.speed));
+
+      const steerRate = (v.handling / 60) * dt * (drive.speed / 50 + 0.5);
+      if (drive.keys.left) drive.x -= steerRate;
+      if (drive.keys.right) drive.x += steerRate;
+
+      // Gentle road curve sweep
+      drive.z += drive.speed * dt * 1.4;
+      drive.targetCurve = Math.sin(drive.z * 0.0045) * 0.75 + Math.cos(drive.z * 0.0021) * 0.35;
+      drive.curve += (drive.targetCurve - drive.curve) * 1.8 * dt;
+      drive.x -= drive.curve * (drive.speed / 240) * dt;
+      drive.x = Math.max(-1.15, Math.min(1.15, drive.x));
+
+      // Stream simulated GPS coordinates along Southwest Florida coast
+      drive.lat += (drive.speed * dt) * 0.000018;
+      drive.lon += (drive.curve * drive.speed * dt) * 0.000012;
+
+      drive.traffic.forEach(t => {
+        t.z -= (drive.speed - t.speed) * dt * 1.4;
+        if (t.z < 12) { t.z = 360 + Math.random() * 140; t.lane = (Math.random() - 0.5) * 1.25; }
+        if (t.z > 520) t.z = 30;
+      });
+    }
+
+    function drawDriveCanvas() {
+      const canvas = document.getElementById("drive-canvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const horizonY = Math.round(H * 0.44);
+      const mode = state.renderMode;
+      const zc = ZONE_COORDS[state.driveZone];
+      const v = getActiveDriveVehicle();
+      const isWater = zc.water || v.cat === "boat";
+
+      // 1. SKY / HORIZON BACKGROUND
+      if (mode === "depth") {
+        // Z-Depth: Far sky = pure black (#050505)
+        ctx.fillStyle = "#050505";
+        ctx.fillRect(0, 0, W, horizonY);
+      } else if (mode === "normal") {
+        // Surface Normal world sky (neutral up-facing Z-blue #8080ff)
+        ctx.fillStyle = "#7d82f8";
+        ctx.fillRect(0, 0, W, horizonY);
+      } else {
+        // Naples Gulf Golden-Hour Dawn Sky
+        const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+        sky.addColorStop(0, "#101c2e");
+        sky.addColorStop(0.55, "#2c4c63");
+        sky.addColorStop(0.85, "#e09f5a");
+        sky.addColorStop(1, "#f7d494");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, horizonY);
+
+        // Rising Gulf Dawn Sun Orb
+        const sunX = W * 0.68 - drive.curve * 65;
+        const sunGrad = ctx.createRadialGradient(sunX, horizonY - 22, 6, sunX, horizonY - 22, 90);
+        sunGrad.addColorStop(0, "rgba(255,248,220,0.95)");
+        sunGrad.addColorStop(0.35, "rgba(247,196,108,0.45)");
+        sunGrad.addColorStop(1, "rgba(247,196,108,0)");
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(0, 0, W, horizonY);
+      }
+
+      // 2. PSEUDO-3D PERSPECTIVE ROAD / GULF WATER STRIPS (60fps deterministic)
+      const strips = 72;
+      for (let i = 0; i < strips; i++) {
+        const t0 = i / strips;          // 0 = horizon (far), 1 = bottom (near)
+        const t1 = (i + 1) / strips;
+        const p0 = Math.pow(t0, 2.15);
+        const p1 = Math.pow(t1, 2.15);
+        const y0 = horizonY + p0 * (H - horizonY);
+        const y1 = horizonY + p1 * (H - horizonY) + 1;
+
+        const zDist = 1 / Math.max(0.03, p1); // pseudo distance
+        const segIdx = Math.floor((drive.z * 0.25) + zDist * 2.2);
+        const alt = segIdx % 2 === 0;
+
+        // Curve & lateral offset projection
+        const centerX = W * 0.5 + drive.curve * Math.pow(1 - t1, 2.2) * 340 - drive.x * p1 * 290;
+        const roadW = 36 + p1 * 640;
+
+        // Ground / Ocean terrain outside road
+        if (mode === "depth") {
+          const gVal = Math.round(14 + p1 * 215);
+          ctx.fillStyle = `rgb(${gVal},${gVal},${gVal})`;
+        } else if (mode === "normal") {
+          // Flat horizontal ground plane -> normal (0, +1, 0) = green-cyan (#80ff80)
+          ctx.fillStyle = alt ? "#78dc8c" : "#6fd082";
+        } else if (isWater) {
+          ctx.fillStyle = alt ? "#0e5c78" : "#116987";
+        } else {
+          ctx.fillStyle = alt ? "#1f3d2e" : "#1a3427";
+        }
+        ctx.fillRect(0, y0, W, y1 - y0);
+
+        if (!isWater) {
+          // Coastal Sand Shoulder / Curb
+          if (mode === "beauty") {
+            ctx.fillStyle = alt ? "#d9c298" : "#cbb386";
+            ctx.fillRect(centerX - roadW * 0.62, y0, roadW * 1.24, y1 - y0);
+          }
+
+          // Asphalt Road Surface
+          if (mode === "depth") {
+            const dVal = Math.round(18 + p1 * 224);
+            ctx.fillStyle = `rgb(${dVal},${dVal},${dVal})`;
+          } else if (mode === "normal") {
+            ctx.fillStyle = alt ? "#86ec94" : "#7ee28b";
+          } else {
+            ctx.fillStyle = alt ? "#262b35" : "#2d333f";
+          }
+          ctx.fillRect(centerX - roadW * 0.5, y0, roadW, y1 - y0);
+
+          // Center Dashed Line + Edge Lines (Beauty & Normal)
+          if (mode === "beauty") {
+            ctx.fillStyle = "#e2e8f0";
+            ctx.fillRect(centerX - roadW * 0.48, y0, Math.max(2, roadW * 0.02), y1 - y0);
+            ctx.fillRect(centerX + roadW * 0.46, y0, Math.max(2, roadW * 0.02), y1 - y0);
+            if (alt) {
+              ctx.fillStyle = "#f59e0b";
+              ctx.fillRect(centerX - Math.max(2, roadW * 0.015), y0, Math.max(3, roadW * 0.03), y1 - y0);
+            }
+          }
+        } else if (mode === "beauty" && alt) {
+          // Shimmering Gulf wake / buoy lane
+          ctx.fillStyle = "rgba(255,255,255,0.14)";
+          ctx.fillRect(centerX - roadW * 0.04, y0, roadW * 0.08, y1 - y0);
+        }
+
+        // Roadside Florida Palms / Channel Buoys
+        if (i > 6 && segIdx % 6 === 0 && i % 3 === 0) {
+          const scale = 0.16 + p1 * 1.35;
+          [-1, 1].forEach(side => {
+            const px = centerX + side * (roadW * 0.68 + 18 * scale);
+            const py = y1;
+            if (mode === "depth") {
+              const dv = Math.min(255, Math.round(35 + p1 * 215));
+              ctx.fillStyle = `rgb(${dv},${dv},${dv})`;
+            } else if (mode === "normal") {
+              ctx.fillStyle = side < 0 ? "#dc70a8" : "#6ea8f0";
+            } else {
+              ctx.fillStyle = isWater ? (side < 0 ? "#ef4444" : "#10b981") : "#5c4330";
+            }
+            if (isWater) {
+              ctx.fillRect(px - 5 * scale, py - 24 * scale, 10 * scale, 24 * scale);
+            } else {
+              // Palm trunk + canopy
+              ctx.fillRect(px - 4 * scale, py - 88 * scale, 8 * scale, 88 * scale);
+              if (mode === "beauty") ctx.fillStyle = "#166534";
+              ctx.beginPath();
+              ctx.arc(px, py - 90 * scale, 26 * scale, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        }
+      }
+
+      // 3. TRAFFIC / OTHER BOATS + MOTION VECTORS
+      drive.traffic.slice().sort((a, b) => b.z - a.z).forEach(t => {
+        if (t.z < 18 || t.z > 440) return;
+        const p = Math.min(1, 24 / t.z);
+        const y = horizonY + p * (H - horizonY);
+        const centerX = W * 0.5 + drive.curve * Math.pow(1 - Math.sqrt(p), 2) * 340 - drive.x * p * 290;
+        const roadW = 36 + p * 640;
+        const tx = centerX + t.lane * roadW * 0.35;
+        const tw = 22 + p * 110;
+        const th = 14 + p * 68;
+
+        if (mode === "depth") {
+          const dv = Math.min(255, Math.round(30 + p * 225));
+          ctx.fillStyle = `rgb(${dv},${dv},${dv})`;
+        } else if (mode === "normal") {
+          ctx.fillStyle = "#9b7cff";
+        } else {
+          ctx.fillStyle = t.color;
+        }
+        ctx.fillRect(tx - tw / 2, y - th, tw, th);
+        if (mode === "beauty") {
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(tx - tw * 0.42, y - th * 0.42, tw * 0.18, th * 0.16);
+          ctx.fillRect(tx + tw * 0.24, y - th * 0.42, tw * 0.18, th * 0.16);
+        } else if (mode === "normal") {
+          // Draw crisp cyan optical-flow motion vector arrow
+          ctx.strokeStyle = "#00ffaa";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(tx, y - th / 2);
+          ctx.lineTo(tx + (tx - W * 0.5) * 0.18, y - th / 2 + 22 * p);
+          ctx.stroke();
+        }
+      });
+
+      // 4. PLAYER VEHICLE (CHASE CAM — NEAREST DEPTH = PURE WHITE IN Z-DEPTH!)
+      const vx = W * 0.5 + (drive.keys.right ? 14 : (drive.keys.left ? -14 : 0));
+      const vy = H - 56 + Math.sin(drive.z * 0.4) * (drive.keys.boost ? 2.5 : 1.0);
+      ctx.save();
+      ctx.translate(vx, vy);
+      if (drive.keys.left) ctx.rotate(-0.045);
+      if (drive.keys.right) ctx.rotate(0.045);
+
+      const bodyColor = mode === "depth" ? "#f5f5f5" : (mode === "normal" ? "#8896ff" : v.accent);
+      const cabinColor = mode === "depth" ? "#ffffff" : (mode === "normal" ? "#66ffaa" : "#111827");
+
+      if (v.cat === "moto") {
+        // Rear motorcycle chase silhouette + rider (@ma5t3rj)
+        ctx.fillStyle = mode === "depth" ? "#dedede" : "#111";
+        ctx.fillRect(-16, -24, 32, 46); // rear tire
+        ctx.fillStyle = bodyColor;
+        ctx.beginPath();
+        ctx.roundRect(-34, -56, 68, 40, 12);
+        ctx.fill();
+        ctx.fillStyle = cabinColor;
+        ctx.beginPath();
+        ctx.arc(0, -78, 18, 0, Math.PI * 2); // rider helmet
+        ctx.fill();
+      } else if (v.cat === "boat") {
+        ctx.fillStyle = bodyColor;
+        ctx.beginPath();
+        ctx.moveTo(-78, -14); ctx.lineTo(78, -14); ctx.lineTo(62, 24); ctx.lineTo(-62, 24); ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = cabinColor;
+        ctx.fillRect(-26, -54, 52, 40);
+      } else {
+        // Wide sports car / Porsche 944 Turbo rear chase view!
+        ctx.fillStyle = mode === "depth" ? "#cfcfcf" : "#0b0f17";
+        ctx.fillRect(-88, -10, 32, 30);
+        ctx.fillRect(56, -10, 32, 30);
+        ctx.fillStyle = bodyColor;
+        ctx.beginPath();
+        ctx.roundRect(-94, -44, 188, 48, 12);
+        ctx.fill();
+        ctx.fillStyle = cabinColor;
+        ctx.beginPath();
+        ctx.moveTo(-66, -44); ctx.lineTo(-46, -74); ctx.lineTo(46, -74); ctx.lineTo(66, -44); ctx.closePath();
+        ctx.fill();
+        if (mode === "beauty") {
+          // Tail-lights + Turbo Flame!
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(-84, -32, 42, 11);
+          ctx.fillRect(42, -32, 42, 11);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 11px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("M53 // FL", 0, -14);
+          if (drive.keys.boost) {
+            ctx.fillStyle = "#f97316";
+            ctx.beginPath(); ctx.arc(-44, 12, 10 + Math.random() * 5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(44, 12, 10 + Math.random() * 5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+
+      // 5. DETERMINISTIC TELEMETRY HUD OVERLAY
+      ctx.fillStyle = "rgba(8, 12, 18, 0.78)";
+      ctx.fillRect(14, 14, 330, 56);
+      ctx.fillRect(W - 224, 14, 210, 56);
+      ctx.strokeStyle = mode === "depth" ? "#ffffff" : "#10b981";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(14, 14, 330, 56);
+      ctx.strokeRect(W - 224, 14, 210, 56);
+
+      ctx.fillStyle = "#10b981";
+      ctx.font = "bold 12px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`EARTH TILESET: ${zc.name}`, 24, 34);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "12px monospace";
+      ctx.fillText(`GPS ${drive.lat.toFixed(4)}°N, ${Math.abs(drive.lon).toFixed(4)}°W · PASS: ${mode.toUpperCase()}`, 24, 56);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = drive.keys.boost ? "#f59e0b" : "#ffffff";
+      ctx.font = "bold 22px monospace";
+      ctx.fillText(`${Math.round(drive.speed)} ${isWater ? "KTS" : "MPH"}`, W - 26, 40);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "12px monospace";
+      ctx.fillText(v.isOwned ? "OWNED IN GARAGE" : "PRE-PURCHASE TEST", W - 26, 58);
+    }
+
+    // Live theme sync per generative_ui skill
+    window.addEventListener("themechange", () => {
+      if (!document.getElementById("panel-drive").classList.contains("hidden")) {
+        drawDriveCanvas();
+      }
+    });
+
+    // Initial boot
+    updateHeaderHud();
+    renderListings();
+    populateDriveSelect();
+  </script>
+</body>
+</html>
